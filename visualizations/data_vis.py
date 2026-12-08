@@ -1,4 +1,9 @@
-import numpy as np
+'''
+Reilly Ullman and Sam Cassese
+CSE 163 final project
+Moneyball data visualizations
+'''
+
 import matplotlib.pyplot as plt
 import seaborn as sns
 import pandas as pd
@@ -6,8 +11,14 @@ import pandas as pd
 # batters_with_salary
 batters = pd.read_csv('batters_with_salary.csv')
 batters['Team'] = batters['Team'].str.split('/').str[0]
+batters = batters[batters['PA'] > 130]
+print(batters[batters['OPS'] > 0.9])
+print(batters[(batters['cap_total'] > 40000000) & (batters['OPS'] < 0.719)])
+
+# 0.719 is the league average OPS
+
 # scatter plot
-fig, ax = plt.subplots(figsize=(10,8))
+fig, ax = plt.subplots(figsize=(10, 8))
 mlb_abbr_colors = {
     'BAL': '#DF4601',
     'BOS': '#BD3039',
@@ -40,7 +51,8 @@ mlb_abbr_colors = {
     'SD': '#2F241D',
     'SF': '#FD5A1E',
 }
-sns.scatterplot(data=batters, x='OPS', y='cap_total', hue='Team', palette=mlb_abbr_colors,ax=ax)
+sns.scatterplot(data=batters, x='OPS', y='cap_total', hue='Team',
+                palette=mlb_abbr_colors, ax=ax)
 plt.legend(title="Team", fontsize=8, title_fontsize=9, ncols=2)
 ax.set_title('Offensive production vs salary')
 ax.set_ylabel('Salary (tens of millions)')
@@ -48,13 +60,14 @@ plt.savefig('batters_ability_vs_salary.png')
 plt.close()
 
 # pie chart
-salary_by_position = batters.groupby('Pos')['cap_total'].sum()
+salary_by_position = batters.groupby('Pos')['cap_total'].mean()
 plt.figure(figsize=(6, 6))
 palette = sns.color_palette('colorblind')
-plt.pie(salary_by_position, labels=salary_by_position.index, autopct='%1.1f%%', colors=palette)
+plt.pie(salary_by_position, labels=salary_by_position.index, autopct='%1.1f%%',
+        colors=palette)
 
 plt.title('Salary Distribution by Position')
-plt.axis('equal')       
+plt.axis('equal')
 plt.savefig('salary_distribution_by_pos')
 plt.close()
 
@@ -62,11 +75,18 @@ plt.close()
 pitchers = pd.read_csv('pitchers_with_salary.csv')
 pitchers['Team'] = pitchers['Team'].str.split('/').str[0]
 # filter out people with super low innings pitched, their era is not accurate
-pitchers = pitchers[pitchers['IP'] > 9]
+pitchers = pitchers[pitchers['IP'] > 81]
+underpaid = pitchers[(pitchers['ERA'] < 2) &
+                     (pitchers['cap_total'] < 10000000)]
+overpaid = pitchers[(pitchers['ERA'] > 4.5) &
+                    (pitchers['cap_total'] > 20000000)]
+print(underpaid)
+print(overpaid)
 
 # scatter plot
-fig, ax = plt.subplots(figsize=(10,8))
-sns.scatterplot(data=pitchers, x='ERA', y='cap_total', hue='Team', palette=mlb_abbr_colors,ax=ax)
+fig, ax = plt.subplots(figsize=(10, 8))
+sns.scatterplot(data=pitchers, x='ERA', y='cap_total', hue='Team',
+                palette=mlb_abbr_colors, ax=ax)
 plt.legend(title="Team", fontsize=8, title_fontsize=9, ncols=2)
 ax.set_title('Earned runs average vs salary')
 ax.set_ylabel('Salary (tens of millions)')
@@ -78,10 +98,11 @@ plt.close()
 salary_by_position_p = pitchers.groupby('Role')['cap_total'].sum()
 plt.figure(figsize=(6, 6))
 palette = sns.color_palette('colorblind')
-plt.pie(salary_by_position_p, labels=salary_by_position_p.index, autopct='%1.1f%%', colors=palette)
+plt.pie(salary_by_position_p, labels=salary_by_position_p.index,
+        autopct='%1.1f%%', colors=palette)
 
 plt.title('Salary Distribution by Position (Start vs relief)')
-plt.axis('equal')       
+plt.axis('equal')
 plt.savefig('salary_distribution_by_pos_svr')
 plt.close()
 
@@ -120,8 +141,19 @@ mlb_team_colors_fullname = {
 }
 teams = pd.read_csv('team_payroll.csv', thousands=',')
 teams['team payroll'] = teams['team payroll'].astype(int)
-fig, ax = plt.subplots(figsize=(10,8))
-sns.scatterplot(data=teams, x='team payroll', y='w', hue='team', palette=mlb_team_colors_fullname, ax=ax)
+fig, ax = plt.subplots(figsize=(10, 8))
+sns.scatterplot(data=teams, x='team payroll', y='w', hue='team',
+                palette=mlb_team_colors_fullname, ax=ax)
+sns.regplot(
+    data=teams,
+    x='team payroll',
+    y='w',
+    scatter=False,  # Prevents drawing duplicate dots
+    ax=ax,
+    color='black',  # Or 'gray' / '--' via line_kws
+    line_kws={'linestyle': '--', 'linewidth': 1.5, 'label': 'Trendline'},
+    ci=None
+)
 plt.legend(title="Team", fontsize=7, title_fontsize=8, ncols=3)
 ax.set_title('Team payroll vs wins')
 ax.set_ylabel('Wins')
@@ -133,11 +165,16 @@ teams['year_diff'] = teams['team payroll'] - teams['last year payroll']
 sorted_teams = teams.sort_values(by='year_diff', ascending=False)
 top_5 = sorted_teams.nlargest(5, 'year_diff')
 bottom_5 = sorted_teams.nsmallest(5, 'year_diff')
-fig, [ax1, ax2] = plt.subplots(2, 1, figsize=(11,9))
-sns.barplot(ax=ax1, data=top_5, x='year_diff', y='team', hue='team', palette=mlb_team_colors_fullname)
-sns.barplot(ax=ax2, data=bottom_5, x='year_diff', y='team', hue='team', palette=mlb_team_colors_fullname)
+fig, [ax1, ax2] = plt.subplots(2, 1, figsize=(11, 9))
+sns.barplot(ax=ax1, data=top_5, x='year_diff', y='team', hue='team',
+            palette=mlb_team_colors_fullname)
+sns.barplot(ax=ax2, data=bottom_5, x='year_diff', y='team', hue='team',
+            palette=mlb_team_colors_fullname)
 ax1.set_title('Top 5 Payroll increases')
-ax1.set_xlabel('Difference between last year and this year (hundreds of millions)')
+ax1.set_xlabel(
+    'Difference between last year and this year '
+    '(hundreds of millions)'
+)
 ax2.set_title('Bottom 5 Payroll increases')
 ax2.set_xlabel('Difference between last year and this year (tens of millions)')
 ax1.tick_params(axis="y", labelsize=8)
