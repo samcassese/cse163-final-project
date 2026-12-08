@@ -60,7 +60,7 @@ plt.savefig('batters_ability_vs_salary.png')
 plt.close()
 
 # pie chart
-salary_by_position = batters.groupby('Pos')['cap_total'].mean()
+salary_by_position = batters.groupby('Pos')['cap_total'].sum()
 plt.figure(figsize=(6, 6))
 palette = sns.color_palette('colorblind')
 plt.pie(salary_by_position, labels=salary_by_position.index, autopct='%1.1f%%',
