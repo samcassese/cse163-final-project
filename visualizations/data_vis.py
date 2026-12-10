@@ -11,9 +11,10 @@ import pandas as pd
 # batters_with_salary
 batters = pd.read_csv('batters_with_salary.csv')
 batters['Team'] = batters['Team'].str.split('/').str[0]
-batters = batters[batters['PA'] > 130]
-print(batters[batters['OPS'] > 0.9])
-print(batters[(batters['cap_total'] > 40000000) & (batters['OPS'] < 0.719)])
+filtered_batters = batters[batters['PA'] > 130]
+print(filtered_batters[filtered_batters['OPS'] > 0.9])
+print(filtered_batters[(filtered_batters['cap_total'] > 40000000) &
+                       (filtered_batters['OPS'] < 0.719)])
 
 # 0.719 is the league average OPS
 
@@ -51,7 +52,7 @@ mlb_abbr_colors = {
     'SD': '#2F241D',
     'SF': '#FD5A1E',
 }
-sns.scatterplot(data=batters, x='OPS', y='cap_total', hue='Team',
+sns.scatterplot(data=filtered_batters, x='OPS', y='cap_total', hue='Team',
                 palette=mlb_abbr_colors, ax=ax)
 plt.legend(title="Team", fontsize=8, title_fontsize=9, ncols=2)
 ax.set_title('Offensive production vs salary')
@@ -74,18 +75,18 @@ plt.close()
 # pitchers_with_salary
 pitchers = pd.read_csv('pitchers_with_salary.csv')
 pitchers['Team'] = pitchers['Team'].str.split('/').str[0]
-# filter out people with super low innings pitched, their era is not accurate
-pitchers = pitchers[pitchers['IP'] > 81]
-underpaid = pitchers[(pitchers['ERA'] < 2) &
-                     (pitchers['cap_total'] < 10000000)]
-overpaid = pitchers[(pitchers['ERA'] > 4.5) &
-                    (pitchers['cap_total'] > 20000000)]
+# filter out pitchers with low innings pitched, their ERA is insignificant
+filtered_pitchers = pitchers[pitchers['IP'] > 81]
+underpaid = filtered_pitchers[(filtered_pitchers['ERA'] < 2) &
+                              (filtered_pitchers['cap_total'] < 10000000)]
+overpaid = filtered_pitchers[(filtered_pitchers['ERA'] > 4.5) &
+                             (filtered_pitchers['cap_total'] > 20000000)]
 print(underpaid)
 print(overpaid)
 
 # scatter plot
 fig, ax = plt.subplots(figsize=(10, 8))
-sns.scatterplot(data=pitchers, x='ERA', y='cap_total', hue='Team',
+sns.scatterplot(data=filtered_pitchers, x='ERA', y='cap_total', hue='Team',
                 palette=mlb_abbr_colors, ax=ax)
 plt.legend(title="Team", fontsize=8, title_fontsize=9, ncols=2)
 ax.set_title('Earned runs average vs salary')
